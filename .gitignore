@@ -1,0 +1,7 @@
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.venv/
+kubespray/
+inventory/mycluster/artifacts/
