@@ -5,3 +5,5 @@
 .venv/
 kubespray/
 inventory/mycluster/artifacts/
+inventory/mycluster/credentials/
+*.creds

@@ -1,6 +1,6 @@
 variable "pool_name" {
   type    = string
-  default = "HDD"
+  default = "nvme-k8s"
 }
 
 variable "vm_user" {

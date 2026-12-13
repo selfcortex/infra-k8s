@@ -80,6 +80,10 @@ resource "libvirt_domain" "vm" {
   type        = "kvm"
   running     = true
 
+  cpu = {
+    mode = "host-passthrough"
+  }
+
   features = {
     acpi = true
     apic = {}
