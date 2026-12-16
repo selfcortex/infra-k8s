@@ -61,12 +61,15 @@ resource "libvirt_cloudinit_disk" "init" {
 resource "libvirt_volume" "cloudinit" {
   for_each = var.nodes
 
-  name   = "${each.key}-cloudinit.iso"
-  pool   = var.pool_name
+  name = "${each.key}-cloudinit.iso"
+  pool = var.pool_name
   create = {
     content = {
       url = libvirt_cloudinit_disk.init[each.key].path
     }
+  }
+  lifecycle {
+    ignore_changes = [create]
   }
 }
 
