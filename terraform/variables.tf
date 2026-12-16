@@ -33,7 +33,7 @@ variable "nodes" {
       ip         = "192.168.122.61"
       mac        = "52:54:00:12:20:61"
       vcpu       = 2
-      memory_mib = 3072
+      memory_mib = 4096
       disk_gib   = 25
       roles      = ["control-plane", "etcd"]
     }
@@ -41,7 +41,7 @@ variable "nodes" {
       ip         = "192.168.122.62"
       mac        = "52:54:00:12:20:62"
       vcpu       = 2
-      memory_mib = 2560
+      memory_mib = 3584
       disk_gib   = 25
       roles      = ["control-plane", "etcd", "worker"]
     }
@@ -49,7 +49,7 @@ variable "nodes" {
       ip         = "192.168.122.63"
       mac        = "52:54:00:12:20:63"
       vcpu       = 2
-      memory_mib = 2048
+      memory_mib = 6144
       disk_gib   = 25
       roles      = ["etcd", "worker"]
     }
