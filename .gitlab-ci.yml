@@ -1,26 +1,28 @@
 stages:
   - validate
 
-.tofu_base:
+variables:
+  TF_PLUGIN_CACHE_DIR: "$CI_PROJECT_DIR/.terraform-plugin-cache"
+  GIT_DEPTH: 1
+
+tofu_check:
+  stage: validate
   image:
     name: ghcr.io/opentofu/opentofu:latest
     entrypoint: [""]
-  before_script:
-    - cd terraform
+  cache:
+    key:
+      files:
+        - terraform/.terraform.lock.hcl
+    paths:
+      - .terraform-plugin-cache/
   rules:
     - changes:
         - terraform/**/*
         - .gitlab-ci.yml
-
-tofu_fmt:
-  extends: .tofu_base
-  stage: validate
   script:
+    - cd terraform
     - tofu fmt -check -recursive -diff
-
-tofu_validate:
-  extends: .tofu_base
-  stage: validate
-  script:
+    - mkdir -p "$TF_PLUGIN_CACHE_DIR"
     - tofu init -backend=false
     - tofu validate
