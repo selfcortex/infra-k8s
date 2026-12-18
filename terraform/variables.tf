@@ -43,7 +43,7 @@ variable "nodes" {
       vcpu       = 2
       memory_mib = 3584
       disk_gib   = 25
-      roles      = ["control-plane", "etcd", "worker"]
+      roles      = ["control-plane", "etcd"]
     }
     "k8s-3" = {
       ip         = "192.168.122.63"
@@ -51,7 +51,7 @@ variable "nodes" {
       vcpu       = 2
       memory_mib = 6144
       disk_gib   = 25
-      roles      = ["etcd", "worker"]
+      roles      = ["worker"]
     }
     "k8s-4" = {
       ip         = "192.168.122.64"
