@@ -1,0 +1,26 @@
+stages:
+  - validate
+
+.tofu_base:
+  image:
+    name: ghcr.io/opentofu/opentofu:latest
+    entrypoint: [""]
+  before_script:
+    - cd terraform
+  rules:
+    - changes:
+        - terraform/**/*
+        - .gitlab-ci.yml
+
+tofu_fmt:
+  extends: .tofu_base
+  stage: validate
+  script:
+    - tofu fmt -check -recursive -diff
+
+tofu_validate:
+  extends: .tofu_base
+  stage: validate
+  script:
+    - tofu init -backend=false
+    - tofu validate
