@@ -53,5 +53,21 @@ variable "nodes" {
       disk_gib   = 25
       roles      = ["etcd", "worker"]
     }
+    "k8s-4" = {
+      ip         = "192.168.122.64"
+      mac        = "52:54:00:12:20:64"
+      vcpu       = 2
+      memory_mib = 3584
+      disk_gib   = 25
+      roles      = ["control-plane", "etcd"]
+    }
+    "k8s-5" = {
+      ip         = "192.168.122.65"
+      mac        = "52:54:00:12:20:65"
+      vcpu       = 2
+      memory_mib = 5120
+      disk_gib   = 25
+      roles      = ["worker"]
+    }
   }
 }
