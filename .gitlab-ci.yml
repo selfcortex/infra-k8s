@@ -31,3 +31,14 @@ tofu_check:
     - mkdir -p "$TF_PLUGIN_CACHE_DIR"
     - tofu init -backend=false
     - tofu validate
+yaml_check:
+  stage: validate
+  image: python:3.12-slim
+  rules:
+    - changes:
+        - ansible/**/*
+        - inventory/**/*.yml
+        - .gitlab-ci.yml
+  script:
+    - pip install -q pyyaml
+    - python3 -c "import glob, yaml; files = sorted(glob.glob('ansible/**/*.yml', recursive=True) + glob.glob('inventory/**/*.yml', recursive=True)); [list(yaml.safe_load_all(open(f))) for f in files]; print('Checked', len(files), 'YAML files OK')"
