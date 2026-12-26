@@ -1,0 +1,71 @@
+---
+- name: Bootstrap base Kubernetes platform addons (idempotent)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Install local-path-provisioner v0.0.38
+      ansible.builtin.command: >
+        kubectl apply -f
+        https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.38/deploy/local-path-storage.yaml
+      changed_when: false
+
+    - name: Unset default annotation on Delete StorageClass
+      ansible.builtin.command: >
+        kubectl annotate sc local-path
+        storageclass.kubernetes.io/is-default-class- --overwrite
+      changed_when: false
+
+    - name: Create default StorageClass with Retain policy
+      ansible.builtin.command: >
+        kubectl apply -f {{ playbook_dir }}/../addons/storageclass-retain.yaml
+      changed_when: false
+
+    - name: Install MetalLB v0.16.2
+      ansible.builtin.command: >
+        kubectl apply -f
+        https://raw.githubusercontent.com/metallb/metallb/v0.16.2/config/manifests/metallb-native.yaml
+      changed_when: false
+
+    - name: Wait for MetalLB controller before configuring pool
+      ansible.builtin.command: >
+        kubectl -n metallb-system wait --for=condition=Available
+        deploy/controller --timeout=180s
+      changed_when: false
+
+    - name: Apply MetalLB IPAddressPool and L2Advertisement
+      ansible.builtin.command: >
+        kubectl apply -f {{ playbook_dir }}/../addons/metallb-pool.yaml
+      changed_when: false
+
+    - name: Install or upgrade metrics-server
+      ansible.builtin.command: >
+        helm upgrade --install metrics-server metrics-server/metrics-server
+        -n kube-system
+        --set args={--kubelet-insecure-tls}
+        --rollback-on-failure --timeout 3m
+      changed_when: false
+
+    - name: Install or upgrade Traefik with pinned IP .241
+      ansible.builtin.command: >
+        helm upgrade --install traefik traefik/traefik
+        -n traefik --create-namespace
+        -f {{ playbook_dir }}/../addons/values-traefik.yaml
+        --rollback-on-failure --timeout 3m
+      changed_when: false
+
+    - name: Install or upgrade ArgoCD
+      ansible.builtin.command: >
+        helm upgrade --install argocd argo/argo-cd
+        -n argocd --create-namespace
+        -f {{ playbook_dir }}/../addons/values-argocd.yaml
+        --rollback-on-failure --timeout 4m
+      changed_when: false
+
+    - name: Trust ExpVM-Local-CA inside ArgoCD for GitLab HTTPS
+      ansible.builtin.shell: >
+        kubectl create configmap argocd-tls-certs-cm -n argocd
+        --from-file=100.71.34.103={{ playbook_dir }}/files/expvm-ca.crt
+        --dry-run=client -o yaml | kubectl apply -f -
+      changed_when: false
